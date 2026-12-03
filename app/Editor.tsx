@@ -12,7 +12,17 @@ export interface EditorPanelProps {
   sourceKey: number;
   onChange: (text: string) => void;
   onCollapse: () => void;
+  // The drawing switcher: every drawing's name, the one that's open, and what to do
+  // when the user picks another one or asks for a new one.
+  drawingNames?: ReadonlyArray<string>;
+  currentDrawing?: string;
+  onSelectDrawing?: (name: string) => void;
+  onNewDrawing?: () => void;
 }
+
+// The value of the menu option that creates a new drawing. No drawing can have
+// this name, because an empty name means the user cancelled.
+const NEW_DRAWING = "";
 
 /**
  * The code panel that sits beside the drawing: the live editor and a reference of
@@ -20,7 +30,31 @@ export interface EditorPanelProps {
  * continuously, so there is no explicit apply step.
  */
 export function EditorPanel(props: EditorPanelProps) {
-  const library = null;
+  const library = props.drawingNames ? (
+    <div className="library-bar">
+      <select
+        className="drawing-select"
+        data-test-id="drawing-select"
+        title="Choose a drawing"
+        value={props.currentDrawing}
+        onChange={(event) => {
+          const value = event.target.value;
+          if (value === NEW_DRAWING) {
+            props.onNewDrawing?.();
+          } else {
+            props.onSelectDrawing?.(value);
+          }
+        }}
+      >
+        {props.drawingNames.map((name) => (
+          <option key={name} value={name}>
+            {name}
+          </option>
+        ))}
+        <option value={NEW_DRAWING}>+ New drawing…</option>
+      </select>
+    </div>
+  ) : null;
   return (
     <div className="code-panel">
       <div className="code-header">
