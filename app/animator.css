@@ -222,3 +222,69 @@ body {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* ── Control panel (over the animation) ───────────────────────────────────── */
+
+.control-panel {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(20, 24, 40, 0.85);
+  color: #cfe3ff;
+  font-size: 12px;
+}
+.app.code-hidden .control-panel {
+  top: 12px;
+}
+.control {
+  display: grid;
+  grid-template-columns: 90px 140px 56px;
+  align-items: center;
+  gap: 8px;
+}
+.control-label {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  color: #89ddff;
+}
+.control-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.control-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.ctrl-btn {
+  padding: 4px 12px;
+  border: 1px solid #3a4560;
+  border-radius: 5px;
+  background: #1c2236;
+  color: #cfe3ff;
+  cursor: pointer;
+  font-size: 12px;
+}
+.ctrl-btn:hover {
+  background: #283152;
+}
+
+/* ── Drawing switcher (above the editor) ──────────────────────────────────── */
+
+.library-bar {
+  padding: 6px 10px;
+}
+.drawing-select {
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid #3a4560;
+  border-radius: 5px;
+  background: #1c2236;
+  color: #cfe3ff;
+  font-size: 13px;
+}
