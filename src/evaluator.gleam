@@ -121,33 +121,22 @@ fn eval(expr: Expr, env: Env) -> Result(Value, EvalError) {
         Error(e) -> Error(e)
         // YOUR CODE HERE (replace the code below)
         Ok(value) ->
-          Error(errors.NotImplemented(
-            "let "
-            <> name
-            <> " = "
-            <> string.inspect(value)
-            <> " in "
-            <> string.inspect(body),
-          ))
+          eval(body, extend(env, [#(name, value)]))
       }
     Case(subject, arms) ->
       // YOUR CODE HERE (replace the code below)
-      Error(errors.NotImplemented(
-        "Case("
-        <> string.inspect(subject)
-        <> ", "
-        <> string.inspect(arms)
-        <> ")",
-      ))
+      case eval(subject, env) {
+        Error(e) -> Error(e) 
+          Ok(value) -> 
+          case find_arm(value, arms) {
+            Error(Nil) -> Error(errors.NoMatchingCase)
+            Ok(#(bindings, body)) -> 
+              eval(body, extend(env, bindings))
+          }
+      }
     Lambda(params, body) ->
       // YOUR CODE HERE (replace the code below)
-      Error(errors.NotImplemented(
-        "Lambda("
-        <> string.inspect(params)
-        <> ", "
-        <> string.inspect(body)
-        <> ")",
-      ))
+      Ok(VFunc(UserFn("lambda", params, body, env)))
     FieldAccess(record, field) ->
       case eval(record, env) {
         Error(e) -> Error(e)
@@ -193,15 +182,7 @@ pub fn apply(f: Value, args: List(Value)) -> Result(Value, EvalError) {
             Builtin(_names, _numargs, run) -> run(args)
             UserFn(_, params, body, parent) ->
               // YOUR CODE HERE (replace the code below)
-              Error(errors.NotImplemented(
-                "UserFn("
-                <> string.inspect(params)
-                <> ", "
-                <> string.inspect(body)
-                <> ", "
-                <> string.inspect(parent)
-                <> ")",
-              ))
+              eval(body, Local(dict.from_list(list.zip(params, args)), parent)) 
           }
       }
     }
@@ -279,7 +260,7 @@ fn match_pattern(
     PBool(b1), VBool(b2) if b1 == b2 -> Ok([])
     PInt(n1), VInt(n2) if n1 == n2 -> Ok([])
     PWildcard, _ -> Ok([])
-    // YOUR CODE HERE
+    PVar(name), _ -> Ok([#(name, value)])
     PList(elems, rest), VList(vs) -> match_list(elems, rest, vs)
     _, _ -> Error(Nil)
   }
@@ -295,11 +276,13 @@ fn match_list(
   case elems, rest, vs {
     [], None, [] -> Ok([])
     // YOUR CODE HERE (replace the code below)
-    [], Some(x), _ -> {
-      let _ = x
-      Error(Nil)
-    }
+    [], Some(x), _ -> Ok([#(x, VList(vs))])
     // YOUR CODE HERE
+    [p, ..ps], _, [v, ..remaining] ->
+    case match_pattern(p, v), match_list(ps, rest, remaining) {
+      Ok(a), Ok(b) -> Ok(list.append(a,b))
+    _, _ -> Error(Nil)
+    }
     _, _, _ -> Error(Nil)
   }
 }
