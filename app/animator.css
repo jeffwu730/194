@@ -205,3 +205,20 @@ body {
   width: min(100cqw, 100cqh);
   height: min(100cqw, 100cqh);
 }
+
+/* The message shown over the canvas when the user's code doesn't parse or run. */
+.error-banner {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(120, 20, 35, 0.9);
+  color: #ffd7dc;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

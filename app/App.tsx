@@ -3,6 +3,19 @@
 import { useEffect, useState } from "react";
 import { EditorPanel } from "./Editor";
 import { runSource } from "./interpreter";
+import { renderPath, setDrawing } from "./render";
+
+// Colors given to paths in order, repeating when there are more paths than colors.
+const PALETTE = [
+  "#4e9af1",
+  "#f2a541",
+  "#e05a6d",
+  "#5cc8a8",
+  "#b38cf0",
+  "#f0d35a",
+  "#6fd36f",
+  "#f07fc4",
+];
 
 const DEFAULT_CODE =
   "fn draw(shape_slider: Int) -> List(Path) {\n  [Path(Line(Point(0, 0), Point(100, 100)), 0, 10, 2)]\n}\n";
@@ -16,16 +29,27 @@ export default function App() {
   // The text that the editor starts with, and a key that replaces what's in the
   // editor when it changes (see CodeEditor). Typing changes neither.
   const [doc] = useState({ text: DEFAULT_CODE, key: 0 });
-  const [output, setOutput] = useState("");
+  // The error message for the current code, or null when it ran successfully.
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     handleCodeChange(DEFAULT_CODE);
   }, []);
-  // After each keystroke in the editor, evaluate user code and report errors.
+  // After each keystroke in the editor, evaluate user code and animate the paths it
+  // returns. Every edit sends a drawing to the canvas, even when it is empty or
+  // unchanged. When the code errors, the canvas is cleared and the message shown.
   function handleCodeChange(text: string) {
     setSource(text);
     const result = runSource(10, text);
-    setOutput(result.ok ? JSON.stringify(result.paths, null, 1) : result.error);
+    if (result.ok) {
+      setError(null);
+      setDrawing(
+        result.paths.map((path, i) => renderPath(path, PALETTE[i % PALETTE.length])),
+      );
+    } else {
+      setError(result.error);
+      setDrawing([]);
+    }
   }
 
   // ── View ──
@@ -37,7 +61,12 @@ export default function App() {
   const libraryProps = {};
 
   // The right pane's content.
-  const animArea = <pre className="output">{output}</pre>;
+  const animArea = (
+    <>
+      <canvas id="animation-canvas" className="canvas" />
+      {error && <pre className="error-banner">{error}</pre>}
+    </>
+  );
 
   return (
     <div className={codeOpen ? "app" : "app code-hidden"}>
