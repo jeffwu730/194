@@ -1,5 +1,9 @@
 build/
 .provenance/
+<<<<<<< HEAD
 *-bundle-*.zip
 node_modules/
+=======
+*-bundle-*.zipnode_modules/
+>>>>>>> 06e0dff (d)
 .server_logs/

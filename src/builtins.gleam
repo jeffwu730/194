@@ -35,6 +35,7 @@ fn builtins() -> Bindings {
   dict.from_list([
     builtin("random", 2, builtin_random),
     builtin("abs", 1, builtin_abs),
+    builtin("kalediscope", 3, evaluator.kaleidoscope),
     builtin("==", 2, builtin_eq),
     builtin("!=", 2, builtin_not_eq),
     // The parser only calls these once it has evaluated the left side to decide

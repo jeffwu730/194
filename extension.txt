@@ -1,1 +1,2 @@
 Describe your extension(s) here before implementing them.
+For my extension, I plan to implement a kaleidoscope effect that is done using existing lines. In the center of the canvas, there will be a center point,which all the lines rotate around, creating a pattern that should be symmetrical. As each line moves, the copies of these lines will also move, which will give the effect of a real kaleidoscope. You can switch between different symemmtries, such as two or four way symmetrical modes. The overall point is to make an animated yet stylish extension.

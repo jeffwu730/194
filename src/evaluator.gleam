@@ -120,18 +120,16 @@ fn eval(expr: Expr, env: Env) -> Result(Value, EvalError) {
       case eval(v, env) {
         Error(e) -> Error(e)
         // YOUR CODE HERE (replace the code below)
-        Ok(value) ->
-          eval(body, extend(env, [#(name, value)]))
+        Ok(value) -> eval(body, extend(env, [#(name, value)]))
       }
     Case(subject, arms) ->
       // YOUR CODE HERE (replace the code below)
       case eval(subject, env) {
-        Error(e) -> Error(e) 
-          Ok(value) -> 
+        Error(e) -> Error(e)
+        Ok(value) ->
           case find_arm(value, arms) {
             Error(Nil) -> Error(errors.NoMatchingCase)
-            Ok(#(bindings, body)) -> 
-              eval(body, extend(env, bindings))
+            Ok(#(bindings, body)) -> eval(body, extend(env, bindings))
           }
       }
     Lambda(params, body) ->
@@ -182,7 +180,7 @@ pub fn apply(f: Value, args: List(Value)) -> Result(Value, EvalError) {
             Builtin(_names, _numargs, run) -> run(args)
             UserFn(_, params, body, parent) ->
               // YOUR CODE HERE (replace the code below)
-              eval(body, Local(dict.from_list(list.zip(params, args)), parent)) 
+              eval(body, Local(dict.from_list(list.zip(params, args)), parent))
           }
       }
     }
@@ -215,7 +213,7 @@ fn get_field(v: Value, field: String) -> Result(Value, EvalError) {
 
 /// The value bound to name in env. A name is looked up exactly as in an
 /// environment diagram: check the current frame's bindings, then its
-/// parent's, and so on out to the Global frame. A name that no frame binds
+/// parent's, and so on out to the Global frame. A namew that no frame binds
 /// is an errors.UnboundVariable(name) error.
 pub fn lookup(env: Env, name: String) -> Result(Value, EvalError) {
   case env {
@@ -279,10 +277,10 @@ fn match_list(
     [], Some(x), _ -> Ok([#(x, VList(vs))])
     // YOUR CODE HERE
     [p, ..ps], _, [v, ..remaining] ->
-    case match_pattern(p, v), match_list(ps, rest, remaining) {
-      Ok(a), Ok(b) -> Ok(list.append(a,b))
-    _, _ -> Error(Nil)
-    }
+      case match_pattern(p, v), match_list(ps, rest, remaining) {
+        Ok(a), Ok(b) -> Ok(list.append(a, b))
+        _, _ -> Error(Nil)
+      }
     _, _, _ -> Error(Nil)
   }
 }
@@ -340,5 +338,72 @@ fn describe(v: Value) -> String {
     VData(tag, _) -> "a " <> tag <> " record"
     VFunc(f) -> "the function " <> f.name
     _ -> string.inspect(v)
+  }
+}
+
+fn rotate(point: Value, cx: Int, cy: Int) -> Result(Value, EvalError) {
+  case point {
+    VData("Point", [VInt(x), VInt(y)]) ->
+      Ok(
+        VData("Point", [
+          VInt(cx - y + cy),
+          VInt(cy + x - cx),
+        ]),
+      )
+    _ -> Error(TypeError("Expected a Point"))
+  }
+}
+
+fn rotate_shape(shape: Value, cx: Int, cy: Int) -> Result(Value, EvalError) {
+  limits.charge(1)
+
+  case shape {
+    VData("Line", [start, end]) -> {
+      use a <- result.try(rotate(start, cx, cy))
+      use b <- result.try(rotate(end, cx, cy))
+      Ok(VData("Line", [a, b]))
+    }
+    VData("Path", [line, start, end, thickness]) -> {
+      use rotated <- result.try(rotate_shape(line, cx, cy))
+      Ok(VData("Path", [rotated, start, end, thickness]))
+    }
+    _ -> Error(TypeError("Expected a Line/Path"))
+  }
+}
+
+fn copy_kaleidoscope(
+  shape: Value,
+  cx: Int,
+  cy: Int,
+  mode: Int,
+) -> Result(List(Value), EvalError) {
+  use a <- result.try(rotate_shape(shape, cx, cy))
+  use b <- result.try(rotate(a, cx, cy))
+
+  case mode {
+    2 -> Ok([shape, b])
+    4 -> {
+      use c <- result.try(rotate_shape(b, cx, cy))
+      Ok([shape, a, b, c])
+    }
+    _ -> Error(TypeError("Symmetry has to be either 2 or 4"))
+  }
+}
+
+pub fn kaleidoscope(args: List(Value)) -> Result(Value, EvalError) {
+  case args {
+    [VList(shapes), VData("Point", [VInt(cx), VInt(cy)]), VInt(mode)]
+      if mode == 2 || mode == 4
+    -> {
+      limits.charge(list.length(shapes) * mode)
+      use copies <- result.try(
+        list.try_map(shapes, fn(shape) {
+          copy_kaleidoscope(shape, cx, cy, mode)
+        }),
+      )
+      Ok(VList(list.flatten(copies)))
+    }
+    _ ->
+      Error(TypeError("Expected a list, a mode of 2 or 4, and a center point"))
   }
 }
