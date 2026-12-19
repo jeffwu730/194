@@ -10,7 +10,8 @@ export const publicUrl = "";
 export const includeAppInGallery = false;
 
 /** A link to your video from Problem 14, which anyone with the link can watch. */
-export const videoUrl = "";
+export const videoUrl =
+  "https://drive.google.com/file/d/1V1h0b6QYCTpCNGrH0KBv20ge_VVoQjty/view";
 
 /** Set to true if you would like your video included in the course gallery. */
 export const includeVideoInGallery = false;
