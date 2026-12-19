@@ -378,7 +378,7 @@ fn copy_kaleidoscope(
   mode: Int,
 ) -> Result(List(Value), EvalError) {
   use a <- result.try(rotate_shape(shape, cx, cy))
-  use b <- result.try(rotate(a, cx, cy))
+  use b <- result.try(rotate_shape(a, cx, cy))
 
   case mode {
     2 -> Ok([shape, b])
